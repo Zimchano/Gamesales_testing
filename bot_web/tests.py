@@ -63,6 +63,32 @@ def test_filter_by_genre(test_data):
     assert response.status_code == 200
 
 @pytest.mark.django_db
+def test_filter_by_nonexistent_genre(test_data):
+    """Тест поиска по несуществующему жанру"""
+    client = Client()
+    response = client.post(
+        '/api/message/',
+        {'type': 'genre', 'value': 'ВыдуманныйЖанр123'},
+        content_type='application/json'
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data['response'] == "Игры не найдены"
+
+@pytest.mark.django_db
+def test_filter_by_existing_developer(test_data):
+    """Тест поиска по существующему разработчику"""
+    client = Client()
+    response = client.post(
+        '/api/message/',
+        {'type': 'developer', 'value': 'Team Cherry'},
+        content_type='application/json'
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "Test Game" in data['response']
+
+@pytest.mark.django_db
 def test_add_new_game(test_data):
     """Тест добавления новой игры"""
     client = Client()
